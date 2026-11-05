@@ -1,7 +1,6 @@
 #include "Planet.h"
 #include <set>
 #include <functional>
-#include <string>
 #ifndef Solar_System_Simulator_Engine_H
 #define Solar_System_Simulator_Engine_H
 

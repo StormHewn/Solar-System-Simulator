@@ -19,6 +19,16 @@ namespace Simulator {
             Dragging,
             Updating
         };
+        static const char* GetWaitingStateString(GameWaitingState state) {
+            switch (state) {
+                case Waiting: return "Waiting";
+                case Hovering: return "Hovering";
+                case Clicking: return "Clicking";
+                case Dragging: return "Dragging";
+                case Updating: return "Updating";
+                default: throw;
+            }
+        }
         public:
             static void GameLoop();
     };

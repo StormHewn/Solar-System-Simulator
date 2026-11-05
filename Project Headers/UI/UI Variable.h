@@ -6,7 +6,8 @@
 namespace Simulator {
     class UIVariable : public Collidable {
         public:
-            virtual void Draw(Vector2 anchor) {}
+            virtual void UpdateHitbox(Vector2 anchor, Vector2 defaultSize) = 0;
+            virtual void Draw() = 0;
 
             virtual void Hover() {}
             virtual void UnHover() {}

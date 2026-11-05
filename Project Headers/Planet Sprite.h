@@ -17,6 +17,9 @@ namespace Simulator {
 
             PlanetSprite(const Planet* linkedPlanetRef, Color color)
                 :linkedPlanet(linkedPlanetRef), color(color) {}
+
+            virtual void UpdateHitbox(Vector2 anchor, Vector2 defaultSize) {};
+            virtual void Draw() {};
     };
 }
 

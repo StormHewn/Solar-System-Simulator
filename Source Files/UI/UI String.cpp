@@ -84,13 +84,14 @@ void UIString::UpdatePointerLocAndDisplayOffset(int newPointerLoc) {
     else if (stringEndOffset < displayOffset + textWindowWidth) displayOffset = std::max(stringEndOffset - textWindowWidth, 0);
 }
 
-void UIString::Draw(Vector2 anchor) {
-    // Rectangle Setup
+void UIString::UpdateHitbox(Vector2 anchor, Vector2 defaultSize) {
     hitBox.x = anchor.x;
     hitBox.y = anchor.y;
-    hitBox.width = 500;
-    hitBox.height = 50;
+    hitBox.width = defaultSize.x;
+    hitBox.height = defaultSize.y;
+}
 
+void UIString::Draw() {
     // Draw Box
     Color boxColor = (GRAY);
     boxColor = ColorBrightness(boxColor, brightnessShift);
@@ -125,6 +126,11 @@ void UIString::Draw(Vector2 anchor) {
 }
 
 void UIString::Update() {
+    if (
+        (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !IsHit(GetMousePosition()))
+        || IsKeyPressed(KEY_ENTER)
+        || IsKeyPressed(KEY_ESCAPE)
+    ) Deactivate(IsKeyPressed(KEY_ESCAPE));
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
         int mousePos = ProbeLocation(GetMousePosition());
         if (!isMouseSelecting) { // Initial click

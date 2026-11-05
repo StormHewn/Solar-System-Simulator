@@ -33,7 +33,8 @@ namespace Simulator {
             UIString(std::function<std::string()> getter, std::function<void(std::string value)> setter):
                 getter(getter), setter(setter) {}
 
-            void Draw(Vector2 anchor);
+            void UpdateHitbox(Vector2 anchor, Vector2 defaultSize);
+            void Draw();
 
             void Hover() { brightnessShift = 0.5; }
             void UnHover() { brightnessShift = 0; }
@@ -44,7 +45,6 @@ namespace Simulator {
                 oldString = getter();
             }
             void Update();
-            void Drag() {}
             std::string Deactivate(bool canceled){
                 UpdatePointerLocAndDisplayOffset(0);
                 forcePointerRender = false;
