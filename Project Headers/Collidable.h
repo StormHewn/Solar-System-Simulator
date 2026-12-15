@@ -8,11 +8,28 @@ namespace Simulator {
     class Collidable {
         protected:
             Rectangle hitBox;
+            bool visible = true;
+            bool freeMovement = false;
         public:
             Rectangle getHitbox() const { return hitBox; }
+            void setHitbox(Rectangle hitBox) {
+                this->hitBox = hitBox;
+                freeMovement = true;
+            }
+            void moveHitbox(Vector2 newLoc) {
+                hitBox.x = newLoc.x;
+                hitBox.y = newLoc.y;
+                freeMovement = true;
+            }
+            void disableFreeMovement() { freeMovement = false; }
+            bool getfreeMovement() { return freeMovement; }
+
+            bool getVisible() const { return visible; }
+            void setVisible(bool visible) { this->visible = visible; }
             virtual bool IsHit(Vector2 testPosition) const {
                 return (
-                    testPosition.x >= hitBox.x
+                    visible
+                    && testPosition.x >= hitBox.x
                     && testPosition.y >= hitBox.y
                     && testPosition.x <= hitBox.x + hitBox.width
                     && testPosition.y <= hitBox.y + hitBox.height

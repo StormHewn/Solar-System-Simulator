@@ -20,7 +20,7 @@ void PlaybackRenderer::Draw(const SimHistory* history, int tick, int trailLength
 
             // Draw Planet
             Vector2 planetPosAtTick = history->GetPlanetPos(tick, it->first);
-            DrawCircleV(planetPosAtTick, planet.getSize(), planetSprite.getColor());
+            DrawCircleV(planetPosAtTick, planetSprite.getSize(), planetSprite.getColor());
 
             // Draw Trail
             if (trailData.size() != 0) {

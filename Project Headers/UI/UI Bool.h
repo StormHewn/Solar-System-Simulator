@@ -1,35 +1,50 @@
 #include "UI/UI Variable.h"
 #include "raylib.h"
 #include <functional>
+#define UIBGetter (*getter)
+#define UIBSetter (*setter)
 #ifndef Solar_System_Simulator_UIBool_H
 #define Solar_System_Simulator_UIBool_H
 
 namespace Simulator {
     class UIBool : public UIVariable {
-        private:
-            std::function<bool()> getter;
-            std::function<void(bool)> setter;
+        protected:
+            std::function<bool()>* getter;
+            std::function<void(bool)>* setter;
+            bool storedInHeap = false;
             float brightnessShift = 0;
         public:
-            std::function<bool()> getGetter() { return getter; }
-            std::function<void(bool)> getSetter() { return setter; }
+            std::function<bool(void)>* getGetter() { return getter; }
+            std::function<void(bool)>* getSetter() { return setter; }
 
-            UIBool(std::function<bool()> getter, std::function<void(bool value)> setter):
-                getter(getter), setter(setter) {}
+            UIBool(std::function<bool()>* getter, std::function<void(bool)>* setter):
+            getter(getter), setter(setter) {}
+            UIBool(std::function<bool()> getter, std::function<void(bool)> setter) {
+                this->getter = new std::function<bool(void)>(getter);
+                this->setter = new std::function<void(bool)>(setter);
+                storedInHeap = true;
+            }
 
-            bool GetValue() { return getter(); }
-            void SetValue(bool value) { setter(value); }
-            void ToggleValue() { setter(!getter()); }
+            ~UIBool() {
+                if (storedInHeap) {
+                    delete getter;
+                    delete setter;
+                }
+            }
 
-            void UpdateHitbox(Vector2 anchor, Vector2 defaultSize);
-            void Draw();
+            bool GetValue() { return UIBGetter(); }
+            void SetValue(bool value) { UIBSetter(value); }
+            void ToggleValue() { UIBSetter(!UIBGetter()); }
 
-            void Hover() { brightnessShift = 0.5; }
-            void UnHover() { brightnessShift = 0; }
-            void StartClick() { brightnessShift = -0.2; }
-            void Activate() { ToggleValue();  brightnessShift = 0; }
-            std::string Deactivate(bool canceled) { return ""; }
-            bool IsActivated() { return false; }
+            virtual void UpdateHitbox(Vector2 anchor, Vector2 defaultSize);
+            virtual void Draw();
+
+            virtual void Hover() { brightnessShift = 0.5; }
+            virtual void UnHover() { brightnessShift = 0; }
+            virtual void StartClick() { brightnessShift = -0.2; }
+            virtual void Activate() { ToggleValue();  brightnessShift = 0; }
+            virtual std::string Deactivate(bool canceled) { return ""; }
+            virtual bool IsActivated() { return false; }
     };
 }
 

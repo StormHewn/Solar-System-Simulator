@@ -11,11 +11,9 @@ add_executable(simulator
     "Source Files/Planet Sprite.cpp"
     "Source Files/Planet.cpp"
     "Source Files/Playback Renderer.cpp"
-    "Source Files/ScatterCollisionManager.cpp"
+    # "Source Files/LooseCollisionManager.cpp"
     "Source Files/Sim History.cpp"
-    "Source Files/TableCollisionManager.cpp"
     "Source Files/UI/UI Bool.cpp"
-    "Source Files/UI/UI Expander.cpp"
     "Source Files/UI/UI String.cpp"
     )
 target_include_directories(simulator PUBLIC "Project Headers")

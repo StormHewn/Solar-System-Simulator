@@ -6,8 +6,8 @@
 #include "UI/UI Bool.h"
 #include "UI/UI Expander.h"
 #include "UI/UI String.h"
-#include "TableCollisionManager.h"
-#include "ScatterCollisionManager.h"
+// #include "TableCollisionManager.h"
+#include "CollisionManager.h"
 #include "raylib.h"
 #include "raymath.h"
 #define string std::string
@@ -23,19 +23,20 @@ void Game::GameLoop() {
     // Waiting only
     GameWaitingState waitingState = Waiting;
     Collidable* collided;
-    ScatterCollisionManager cManager;
-    bool bFoo = false;
+    CollisionManager cManager(5);
     string sFoo = "Ping!";
-    UIBool UIB = UIBool([&bFoo](){return bFoo;}, [&bFoo](bool value){bFoo = value;});
-    UIExpander UIE({50, 50});
-    UIE.AddElement(&UIB, {70, 150}, {80, 80});
-    cManager.AddElement(&UIE, {100, 100}, {160, 40});
+    UIString ping = UIString([&sFoo](){return sFoo;}, [&sFoo](string val){sFoo = val;});
+    CollisionManager* expanderTarget = new CollisionManager(0);
+    expanderTarget->AddElement(&ping);
+    cManager.AddElement(expanderTarget, {40, 40}, {40, 160});
+    cManager.AddElement(new UIExpander(expanderTarget), {80, 80}, {20, 20});
     cManager.UpdateHitbox({20, 20}, {200, 50});
     Vector2 mousePressLocation;
     float dragThreshold = 5;
     
     // Setup
     InitWindow(1280, 720, "Solar System Simulator!");
+    SetTargetFPS(60);
     SetExitKey(KEY_NULL);
     camera.offset = Vector2{640, 360};
     camera.target = Vector2{0, 0};
@@ -114,6 +115,8 @@ void Game::GameLoop() {
             ClearBackground(BLACK);
             cManager.Draw();
             DrawText(GetWaitingStateString(waitingState), 200, 200, 30, WHITE);
+            DrawText(sFoo.c_str(), 200, 250, 30, WHITE);
+            DrawText(std::to_string(GetFPS()).c_str(), 200, 300, 30, WHITE);
         EndDrawing();
     }
     CloseWindow();
