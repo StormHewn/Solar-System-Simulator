@@ -12,13 +12,6 @@ using namespace Simulator;
 
 namespace Simulator {
     class Game {
-        enum GameWaitingState {
-            Waiting = 0,
-            Hovering,
-            Clicking,
-            Dragging,
-            Updating
-        };
         public:
             static void GameLoop();
     };

@@ -1,4 +1,5 @@
 #include "UI/UI String.h"
+#include "Globals.h"
 #include <stdexcept>
 #include <math.h>
 #define padding 2
@@ -11,7 +12,7 @@ using namespace Simulator;
 int UIString::ProbeLocation(Vector2 position) {
     float startPos = hitBox.x + padding - displayOffset;
     float distanceToStart = position.x - startPos;
-    string probeString = getter();
+    string probeString = UISGetter();
     for (int i = probeString.size(); i > 0; i--) {
         float dist1 = MeasureText(probeString.c_str(), fontSize);
         probeString.pop_back();
@@ -28,7 +29,7 @@ int UIString::ProbeLocation(Vector2 position) {
 void UIString::DeleteSelection() {
     int indexMin = std::min(pointerLocBefore, selectionAnchor);
     int indexDiff = std::abs(pointerLocBefore - selectionAnchor);
-    setter(getter().erase(indexMin, indexDiff));
+    UISSetter(UISGetter().erase(indexMin, indexDiff));
     UpdatePointerLocAndDisplayOffset(indexMin);
     selectionAnchor = -1;
 }
@@ -37,7 +38,7 @@ void UIString::CopySelection() {
     if (selectionAnchor != -1) {
         int indexMin = std::min(pointerLocBefore, selectionAnchor);
         int indexDiff = std::abs(pointerLocBefore - selectionAnchor);
-        SetClipboardText(getter().substr(indexMin, indexDiff).c_str());
+        SetClipboardText(UISGetter().substr(indexMin, indexDiff).c_str());
     }
 }
 
@@ -50,10 +51,10 @@ void UIString::Paste() {
     if (selectionAnchor != -1) {
         DeleteSelection();
     }
-    string modifiedString = getter();
+    string modifiedString = UISGetter();
     string pastedText = GetClipboardText();
     modifiedString.insert(pointerLocBefore, pastedText);
-    setter(modifiedString);
+    UISSetter(modifiedString);
     UpdatePointerLocAndDisplayOffset(pointerLocBefore + pastedText.size());
 }
 
@@ -70,11 +71,11 @@ void UIString::MoveOrSelect(int newPointerLoc) {
 
 void UIString::UpdatePointerLocAndDisplayOffset(int newPointerLoc) {
     // Set pointer loc (clamped)
-    pointerLocBefore = std::clamp(newPointerLoc, 0, int(getter().size()));
+    pointerLocBefore = std::min(std::max(newPointerLoc, 0), int(UISGetter().size()));
 
     // Compute text display offset
-    int stringEndOffset = MeasureText(getter().c_str(), fontSize);
-    int pointerLocOffset = MeasureText(getter().erase(pointerLocBefore).c_str(), fontSize);
+    int stringEndOffset = MeasureText(UISGetter().c_str(), fontSize);
+    int pointerLocOffset = MeasureText(UISGetter().erase(pointerLocBefore).c_str(), fontSize);
 
     // if pointer offset is less than the current offset, set the current offset to the pointer offset
     if (pointerLocOffset < displayOffset) displayOffset = pointerLocOffset;
@@ -84,48 +85,62 @@ void UIString::UpdatePointerLocAndDisplayOffset(int newPointerLoc) {
     else if (stringEndOffset < displayOffset + textWindowWidth) displayOffset = std::max(stringEndOffset - textWindowWidth, 0);
 }
 
-void UIString::Draw(Vector2 anchor) {
-    // Rectangle Setup
-    hitBox.x = anchor.x;
-    hitBox.y = anchor.y;
-    hitBox.width = 500;
-    hitBox.height = 50;
-
-    // Draw Box
-    Color boxColor = (GRAY);
-    boxColor = ColorBrightness(boxColor, brightnessShift);
-    DrawRectangleRec(hitBox, boxColor);
-
-    // Draw Text
-    BeginScissorMode(hitBox.x + padding, hitBox.y + padding, textWindowWidth, hitBox.height - padding*2);
-        DrawText(getter().c_str(), hitBox.x + padding - displayOffset, hitBox.y + padding, fontSize, WHITE);
-    EndScissorMode();
-    
-    // Draw selection bubble (only if selectionAnchor isn't -1)
-    if (selectionAnchor != -1) {
-        string utilStringPointer = getter();
-        string utilStringAnchor  = getter();
-        utilStringPointer.resize(pointerLocBefore);
-        utilStringAnchor .resize(selectionAnchor );
-        float xPos1 = hitBox.x + padding + MeasureText(utilStringPointer.c_str(), fontSize);
-        float xPos2 = hitBox.x + padding + MeasureText(utilStringAnchor .c_str(), fontSize);
-        float xPosDiff = std::abs(xPos1 - xPos2);
-        float xPosMin = std::min(xPos1, xPos2);
-        Color color = ColorAlpha(BLUE, 0.5);
-        DrawRectangle(xPosMin - displayOffset, (hitBox.y + padding), xPosDiff, fontSize, color);
-    }
-
-    // Draw Text Bar (only if (this is active and timing is right) or (shouldPointerRender is true))
-    if (isActive && ((GetTime() - std::trunc(GetTime())) < 0.5) || (forcePointerRender)) {
-        string utilString = getter();
-        utilString.resize(pointerLocBefore);
-        float BarXPos = hitBox.x + padding + MeasureText(utilString.c_str(), fontSize);
-        DrawLineEx(Vector2{BarXPos - displayOffset, hitBox.y + padding}, Vector2{BarXPos - displayOffset, hitBox.y + hitBox.height - padding}, 2, WHITE);
+void UIString::UpdateHitbox(Vector2 anchor, Vector2 defaultSize) {
+    if (!freeMovement) {
+        hitBox.x = anchor.x;
+        hitBox.y = anchor.y;
+        hitBox.width = defaultSize.x;
+        hitBox.height = defaultSize.y;
     }
 }
 
-void UIString::Update() {
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+void UIString::Draw() {
+    if (visible) {
+        // Draw Box
+        Color boxColor = (GRAY);
+        boxColor = ColorBrightness(boxColor, brightnessShift);
+        DrawRectangleRec(hitBox, boxColor);
+
+        // Draw Text
+        BeginScissorMode(hitBox.x + padding, hitBox.y + padding, textWindowWidth, hitBox.height - padding*2);
+            DrawText(UISGetter().c_str(), hitBox.x + padding - displayOffset, hitBox.y + padding, fontSize, WHITE);
+        EndScissorMode();
+        
+        // Draw selection bubble (only if selectionAnchor isn't -1)
+        if (selectionAnchor != -1) {
+            string utilStringPointer = UISGetter();
+            string utilStringAnchor  = UISGetter();
+            utilStringPointer.resize(pointerLocBefore);
+            utilStringAnchor .resize(selectionAnchor );
+            float xPos1 = hitBox.x + padding + MeasureText(utilStringPointer.c_str(), fontSize);
+            float xPos2 = hitBox.x + padding + MeasureText(utilStringAnchor .c_str(), fontSize);
+            float xPosDiff = std::abs(xPos1 - xPos2);
+            float xPosMin = std::min(xPos1, xPos2);
+            Color color = ColorAlpha(BLUE, 0.5);
+            DrawRectangle(xPosMin - displayOffset, (hitBox.y + padding), xPosDiff, fontSize, color);
+        }
+
+        // Draw Text Bar (only if (this is active and timing is right) or (shouldPointerRender is true))
+        if (isSelected && ((GetTime() - std::trunc(GetTime())) < 0.5) || (forcePointerRender)) {
+            string utilString = UISGetter();
+            utilString.resize(pointerLocBefore);
+            float BarXPos = hitBox.x + padding + MeasureText(utilString.c_str(), fontSize);
+            DrawLineEx(Vector2{BarXPos - displayOffset, hitBox.y + padding}, Vector2{BarXPos - displayOffset, hitBox.y + hitBox.height - padding}, 2, WHITE);
+        }
+    }
+}
+
+bool UIString::Update(bool isDragging, Vector2 dragStartPos) {
+    if (
+           IsKeyDown(KEY_ENTER)
+        || IsKeyDown(KEY_ESCAPE)
+    ) {
+        if (IsKeyDown(KEY_ESCAPE)) {
+            UISSetter(oldString);
+        }
+        return true;
+    };
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && IsHit(GetMousePosition())) {
         int mousePos = ProbeLocation(GetMousePosition());
         if (!isMouseSelecting) { // Initial click
             MoveOrSelect(mousePos);
@@ -140,20 +155,17 @@ void UIString::Update() {
         isMouseSelecting = false;
     }
 
-    char pressedChar = GetCharPressed();
-    while (pressedChar != 0) {
-        if ((pressedChar >= 32) && (pressedChar <= 126)) {
+    auto keyQueue = GetKeyQueue();
+    for (char nextKey : keyQueue) {
+        if ((nextKey >= 32) && (nextKey <= 126)) {
             if (selectionAnchor != -1) {
                 DeleteSelection();
             }
-            string modifiedString = getter();
-            modifiedString.insert(modifiedString.begin() + pointerLocBefore, pressedChar);
-            setter(modifiedString);
+            string modifiedString = UISGetter();
+            modifiedString.insert(modifiedString.begin() + pointerLocBefore, nextKey);
+            UISSetter(modifiedString);
             UpdatePointerLocAndDisplayOffset(pointerLocBefore + 1);
         }
-
-        // Returns 0 if no more keys pressed, breaking the while loop
-        pressedChar = GetCharPressed();
     }
 
     if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) {
@@ -177,7 +189,7 @@ void UIString::Update() {
     } else if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
         if (selectionAnchor == -1) {
             if (pointerLocBefore != 0) {
-                setter(getter().erase(pointerLocBefore - 1, 1));
+                UISSetter(UISGetter().erase(pointerLocBefore - 1, 1));
                 UpdatePointerLocAndDisplayOffset(pointerLocBefore - 1);
                 forcePointerRender = true;
             }
@@ -186,8 +198,8 @@ void UIString::Update() {
         }
     } else if (IsKeyPressed(KEY_DELETE) || IsKeyPressedRepeat(KEY_DELETE)) {
         if (selectionAnchor == -1) {
-            if (pointerLocBefore != getter().size()) {
-                setter(getter().erase(pointerLocBefore, 1));
+            if (pointerLocBefore != UISGetter().size()) {
+                UISSetter(UISGetter().erase(pointerLocBefore, 1));
                 forcePointerRender = true;
             }
         } else {
@@ -197,11 +209,11 @@ void UIString::Update() {
         MoveOrSelect(0);
         forcePointerRender = true;
     } else if (IsKeyPressed(KEY_END)) {
-        MoveOrSelect(getter().size());
+        MoveOrSelect(UISGetter().size());
         forcePointerRender = true;
     } else if (IsKeyPressed(KEY_A) && (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))) {
             selectionAnchor = 0;
-            UpdatePointerLocAndDisplayOffset(getter().size());
+            UpdatePointerLocAndDisplayOffset(UISGetter().size());
     } else if (IsKeyPressed(KEY_C) && (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))) {
             CopySelection();
     } else if (IsKeyPressed(KEY_X) && (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))) {
@@ -211,4 +223,5 @@ void UIString::Update() {
     } else {
         forcePointerRender = false;
     }
+    return false;
 }

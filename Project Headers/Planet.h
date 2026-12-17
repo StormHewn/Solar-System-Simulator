@@ -1,4 +1,4 @@
-#include "Collidable.h"
+#include "Collider.h"
 #include "raylib.h"
 #include <math.h>
 #include <map>
@@ -14,18 +14,16 @@ namespace Simulator {
             Vector2 pos;
             Vector2 vel;
         public:
-            float getMass() { return mass; };
+            float getMass() const { return mass; };
             void setMass(float newMass) { mass = newMass; };
 
-            float getDensity() { return density; }
+            float getDensity() const { return density; }
             void setDensity(float density) { this->density = density; }
 
-            float getSize() { return std::cbrt((4 * (mass / density)) / (3 * PI)); }
-
-            Vector2 getPos() { return pos; };
+            Vector2 getPos() const { return pos; };
             void setPos(Vector2 newPos) { pos = newPos; };
 
-            Vector2 getVel() { return vel; };
+            Vector2 getVel() const { return vel; };
             void setVel(Vector2 newVel) { vel = newVel; };
 
             Planet(float mass, Vector2 pos, Vector2 vel, float density = 1)
@@ -37,7 +35,7 @@ namespace Simulator {
         // Neccessary to put planets into sets
         // Is there a better way to do operators than this?
         private:
-            static char Compare(Planet p1, Planet p2) {
+            static char Compare(const Planet p1, const Planet p2) {
                      if (p1.mass < p2.mass) { return -1; }
                 else if (p1.mass > p2.mass) { return 1; }
                 else if (p1.density < p2.density) { return -1; }

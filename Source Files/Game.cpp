@@ -1,10 +1,15 @@
 #include "Game.h"
 #include "Engine.h"
+#include "Globals.h"
 #include "Planet.h"
 #include "Sim History.h"
 #include "Playback Renderer.h"
 #include "UI/UI Bool.h"
+#include "UI/UI Expander.h"
+#include "UI/UI Manager.h"
 #include "UI/UI String.h"
+// #include "TableCollisionManager.h"
+#include "CollisionManager.h"
 #include "raylib.h"
 #include "raymath.h"
 #define string std::string
@@ -18,18 +23,24 @@ void Game::GameLoop() {
     bool running = false;
 
     // Waiting only
-    GameWaitingState waitingState = Waiting;
-    Collidable* collided;
-    Vector2 mousePressLocation;
-    float dragThreshold = 5;
-
-    // Running only
+    UIManager clickManager(5);
     
-    string testString = "Ping";
-    UIString element([&test = testString](){return test;}, [&test = testString](string value){test = value;});
+    // UI Population
+    CollisionManager cManager(5);
+    string sFoo1 = "Ping!";
+    string sFoo2 = "Ack!";
+    UIString ping = UIString([&sFoo1](){return sFoo1;}, [&sFoo1](string val){sFoo1 = val;});
+    UIString ack  = UIString([&sFoo2](){return sFoo2;}, [&sFoo2](string val){sFoo2 = val;});
+    CollisionManager* expanderTarget = new CollisionManager(0);
+    expanderTarget->AddElement(&ping);
+    expanderTarget->AddElement(&ack );
+    cManager.AddElement(expanderTarget, {40, 40}, {40, 160});
+    cManager.AddElement(new UIExpander(expanderTarget), {80, 125}, {20, 20});
+    cManager.UpdateHitbox({20, 20}, {200, 50});
     
     // Setup
     InitWindow(1280, 720, "Solar System Simulator!");
+    SetTargetFPS(60);
     SetExitKey(KEY_NULL);
     camera.offset = Vector2{640, 360};
     camera.target = Vector2{0, 0};
@@ -38,91 +49,23 @@ void Game::GameLoop() {
 
     while (!WindowShouldClose())
     {
+        // Makes sure GetKeyQueue() runs properly
+        SetStartOfFrameFlag();
+
         // Main Game Loop
         if (running) {
 
-        } else {
-            StartOfSwitch:
-            switch (waitingState) {
-                case Waiting: {
-                    Vector2 mousePos = GetMousePosition();
-                    std::vector<Collidable*> mouseCollisions;
-                    if (element.IsHit(mousePos)) {
-                        mouseCollisions.push_back(&element);
-                    }
-                    for (auto it = renderer.getPlanets()->begin(); it != renderer.getPlanets()->begin(); ++it) {
-                        if (it->second.IsHit(mousePos)) {
-                            mouseCollisions.push_back(&element);
-                        }
-                    }
-                    if (mouseCollisions.size() != 0) {
-                        collided = mouseCollisions.at(0);
-                        collided->Hover();
-                        waitingState = Hovering;
-                        goto StartOfSwitch;
-                    }
-                break; }
-                case Hovering: {
-                    Vector2 mousePos = GetMousePosition();
-                    if (collided->IsHit(mousePos)) {
-                        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                            mousePressLocation = mousePos;
-                            collided->StartClick();
-                            waitingState = Clicking;
-                            goto StartOfSwitch;
-                        }
-                    } else {
-                        collided->UnHover();
-                        collided = nullptr;
-                        waitingState = Waiting;
-                        goto StartOfSwitch;
-                    }
-                break; }
-                case Clicking: {
-                    if (IsMouseButtonUp(MOUSE_BUTTON_LEFT)) {
-                        collided->Activate();
-                        if (collided->IsActivated()) {
-                            waitingState = Updating;
-                        } else {
-                            collided->Hover();
-                            waitingState = Hovering;
-                        }
-                        goto StartOfSwitch;
-                    } else if (Vector2Distance(mousePressLocation, GetMousePosition()) > dragThreshold) {
-                        waitingState = Dragging;
-                        goto StartOfSwitch;
-                    }
-                break; }
-                case Dragging: {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-                        collided->Drag();
-                    } else {
-                        collided->UnHover();
-                        collided = nullptr;
-                        waitingState = Waiting;
-                        goto StartOfSwitch;
-                    }
-                break; }
-                case Updating: {
-                    collided->Update();
-                    if (
-                        (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !collided->IsHit(GetMousePosition()))
-                        || IsKeyPressed(KEY_ENTER)
-                        || IsKeyPressed(KEY_ESCAPE)
-                    ) {
-                        collided->Deactivate(IsKeyPressed(KEY_ESCAPE));
-                        /* !! Handle error messages output by line above !! */
-                        waitingState = Hovering;
-                        goto StartOfSwitch;
-                    }
-                break; }
-            }
         }
+        
+        clickManager.Tick(&cManager);
 
         // Draw
         BeginDrawing();
             ClearBackground(BLACK);
-            element.Draw(Vector2{20, 20});
+            cManager.Draw();
+            DrawText(clickManager.GetMouseStateName().c_str(), 200, 200, 30, WHITE);
+            DrawText(std::to_string(clickManager.GetNumOfSelectedColliders()).c_str(), 200, 250, 30, WHITE);
+            DrawText(std::to_string(GetFPS()).c_str(), 200, 300, 30, WHITE);
         EndDrawing();
     }
     CloseWindow();
