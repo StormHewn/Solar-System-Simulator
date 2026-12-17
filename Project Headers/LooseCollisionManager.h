@@ -11,8 +11,8 @@
 //             Vector2 loc;
 //             Vector2 size;
 //         public:
-//             void AddElement(Collidable* collider);
-//             void DeleteElement(Collidable* collider);
+//             void AddElement(Collider* collider);
+//             void DeleteElement(Collider* collider);
 
 //             void UpdateHitbox(Vector2 Anchor, Vector2 defaultSize);
 //             void Draw();

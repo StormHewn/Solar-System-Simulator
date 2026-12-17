@@ -4,7 +4,7 @@ using namespace Simulator;
 
 const std::vector<CollisionManager*> CollisionManager::getManagers() {
     std::vector<CollisionManager*> returnVector;
-    for (Collidable* collider : colliders) {
+    for (Collider* collider : colliders) {
         CollisionManager* manager = dynamic_cast<CollisionManager*>(collider);
         if (manager != nullptr) {
             returnVector.push_back(manager);
@@ -13,9 +13,9 @@ const std::vector<CollisionManager*> CollisionManager::getManagers() {
     return returnVector;
 }
 
-const std::vector<Collidable*> CollisionManager::getNonManagers() {
-    std::vector<Collidable*> returnVector;
-    for (Collidable* collider : colliders) {
+const std::vector<Collider*> CollisionManager::getNonManagers() {
+    std::vector<Collider*> returnVector;
+    for (Collider* collider : colliders) {
         CollisionManager* manager = dynamic_cast<CollisionManager*>(collider);
         if (manager == nullptr) {
             returnVector.push_back(collider);
@@ -24,11 +24,11 @@ const std::vector<Collidable*> CollisionManager::getNonManagers() {
     return returnVector;
 }
 
-void CollisionManager::AddElement(Collidable* collider) {
+void CollisionManager::AddElement(Collider* collider) {
     colliders.push_back(collider);
 }
 
-void CollisionManager::AddElement(Collidable* collider, Vector2 loc, Vector2 size) {
+void CollisionManager::AddElement(Collider* collider, Vector2 loc, Vector2 size) {
     AddElement(collider);
     Rectangle newColliderHitbox;
     newColliderHitbox.x = loc.x;
@@ -38,7 +38,7 @@ void CollisionManager::AddElement(Collidable* collider, Vector2 loc, Vector2 siz
     collider->setHitbox(newColliderHitbox);
 }
 
-void CollisionManager::DeleteElement(Collidable* collider) {
+void CollisionManager::DeleteElement(Collider* collider) {
     for (auto it = colliders.begin(); it != colliders.end(); ++it) {
         if (*it == collider) {
             colliders.erase(it);
@@ -48,16 +48,16 @@ void CollisionManager::DeleteElement(Collidable* collider) {
     }
 }
 
-Collidable* CollisionManager::Collide(Vector2 position, bool override) {
-    if ((IsHit(position) || override) && visible) {
-        for (Collidable* collider : colliders) {
+Collider* CollisionManager::Collide(Vector2 position, bool OutOfBoundsOverride) {
+    if ((IsHit(position) || OutOfBoundsOverride) && visible) {
+        for (Collider* collider : colliders) {
             CollisionManager* subManager = dynamic_cast<CollisionManager*>(collider);
             if (subManager == nullptr) {
                 if (collider->IsHit(position)) {
                     return collider;
                 }
             } else {
-                Collidable* subCollision = subManager->Collide(position);
+                Collider* subCollision = subManager->Collide(position);
                 if (subCollision != nullptr) {
                     return subCollision;
                 }
@@ -74,7 +74,7 @@ void CollisionManager::UpdateHitbox(Vector2 anchor, Vector2 defaultSize) {
     Vector2 Maximums = {-INFINITY, -INFINITY};
     Vector2 runningAnchor = Vector2Add(anchor, {padding, padding});
     float maxSize = 0;
-    for (Collidable* collider : colliders) {
+    for (Collider* collider : colliders) {
         collider->UpdateHitbox(runningAnchor, defaultSize);
         Rectangle colliderHitBox = collider->getHitbox();
         Vector2 TopLeftCorner = {colliderHitBox.x, colliderHitBox.y};
@@ -97,7 +97,7 @@ void CollisionManager::UpdateHitbox(Vector2 anchor, Vector2 defaultSize) {
 void CollisionManager::Draw() {
     if (visible) {
         DrawRectangleRec(hitBox, GREEN);
-        for (Collidable* collider : colliders) {
+        for (Collider* collider : colliders) {
             collider->Draw();
         }
     }

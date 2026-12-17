@@ -1,11 +1,11 @@
 #include "raylib.h"
 #include <string>
 
-#ifndef Solar_System_Simulator_Collidable_H
-#define Solar_System_Simulator_Collidable_H
+#ifndef Solar_System_Simulator_Collider_H
+#define Solar_System_Simulator_Collider_H
 
 namespace Simulator {
-    class Collidable {
+    class Collider {
         protected:
             Rectangle hitBox;
             bool visible = true;
@@ -41,12 +41,13 @@ namespace Simulator {
 
             virtual void Hover() {}
             virtual void UnHover() {}
-            virtual void StartClick() {}
-            virtual void Activate() {}
-            virtual void Update() {}
-            virtual void Drag() {}
-            virtual std::string Deactivate(bool canceled) {return "";}
-            virtual bool IsActivated() {return false;}
+            virtual bool StartClick() { return false; }
+            virtual void EndClick() {}
+            virtual void StartDrag() {}
+            virtual void EndDrag() {}
+            virtual void StartSelection() {}
+            virtual void EndSelection() {}
+            virtual bool Update(bool isDragging, Vector2 dragStartPos) { return false; }
     };
 }
 

@@ -1,4 +1,5 @@
 #include "UI/UI String.h"
+#include "Globals.h"
 #include <stdexcept>
 #include <math.h>
 #define padding 2
@@ -120,7 +121,7 @@ void UIString::Draw() {
         }
 
         // Draw Text Bar (only if (this is active and timing is right) or (shouldPointerRender is true))
-        if (isActive && ((GetTime() - std::trunc(GetTime())) < 0.5) || (forcePointerRender)) {
+        if (isSelected && ((GetTime() - std::trunc(GetTime())) < 0.5) || (forcePointerRender)) {
             string utilString = UISGetter();
             utilString.resize(pointerLocBefore);
             float BarXPos = hitBox.x + padding + MeasureText(utilString.c_str(), fontSize);
@@ -129,13 +130,17 @@ void UIString::Draw() {
     }
 }
 
-void UIString::Update() {
+bool UIString::Update(bool isDragging, Vector2 dragStartPos) {
     if (
-        (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !IsHit(GetMousePosition()))
-        || IsKeyPressed(KEY_ENTER)
-        || IsKeyPressed(KEY_ESCAPE)
-    ) Deactivate(IsKeyPressed(KEY_ESCAPE));
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+           IsKeyDown(KEY_ENTER)
+        || IsKeyDown(KEY_ESCAPE)
+    ) {
+        if (IsKeyDown(KEY_ESCAPE)) {
+            UISSetter(oldString);
+        }
+        return true;
+    };
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && IsHit(GetMousePosition())) {
         int mousePos = ProbeLocation(GetMousePosition());
         if (!isMouseSelecting) { // Initial click
             MoveOrSelect(mousePos);
@@ -150,20 +155,17 @@ void UIString::Update() {
         isMouseSelecting = false;
     }
 
-    char pressedChar = GetCharPressed();
-    while (pressedChar != 0) {
-        if ((pressedChar >= 32) && (pressedChar <= 126)) {
+    auto keyQueue = GetKeyQueue();
+    for (char nextKey : keyQueue) {
+        if ((nextKey >= 32) && (nextKey <= 126)) {
             if (selectionAnchor != -1) {
                 DeleteSelection();
             }
             string modifiedString = UISGetter();
-            modifiedString.insert(modifiedString.begin() + pointerLocBefore, pressedChar);
+            modifiedString.insert(modifiedString.begin() + pointerLocBefore, nextKey);
             UISSetter(modifiedString);
             UpdatePointerLocAndDisplayOffset(pointerLocBefore + 1);
         }
-
-        // Returns 0 if no more keys pressed, breaking the while loop
-        pressedChar = GetCharPressed();
     }
 
     if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) {
@@ -221,4 +223,5 @@ void UIString::Update() {
     } else {
         forcePointerRender = false;
     }
+    return false;
 }

@@ -2,11 +2,11 @@
 // #include "raymath.h"
 // using namespace Simulator;
 
-// void LooseCollisionManager::AddElement(Collidable* collider, Vector2 defaultSize) {
+// void LooseCollisionManager::AddElement(Collider* collider, Vector2 defaultSize) {
 //     CollisionManager::AddElement(collider);
 //     transformData.push_back({loc, defaultSize});
 // }
-// void LooseCollisionManager::DeleteElement(Collidable* collider) {
+// void LooseCollisionManager::DeleteElement(Collider* collider) {
 //     for (int i = 0; i < colliders.size(); i++) {
 //         if (colliders.at(i) = collider) {
 //             colliders.erase(colliders.begin() + i);
@@ -40,7 +40,7 @@
 // void LooseCollisionManager::Draw() {
 //     if (visible) {
 //         // DrawRectangleRec(hitBox, ColorAlpha(ORANGE, 0.5));
-//         for (Collidable* collider : colliders) {
+//         for (Collider* collider : colliders) {
 //             collider->Draw();
 //         }
 //     }

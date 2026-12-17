@@ -41,10 +41,13 @@ namespace Simulator {
 
             virtual void Hover() { brightnessShift = 0.5; }
             virtual void UnHover() { brightnessShift = 0; }
-            virtual void StartClick() { brightnessShift = -0.2; }
-            virtual void Activate() { ToggleValue();  brightnessShift = 0; }
-            virtual std::string Deactivate(bool canceled) { return ""; }
-            virtual bool IsActivated() { return false; }
+            virtual bool StartClick() { brightnessShift = -0.2; return false; }
+            virtual void EndClick() { ToggleValue(); brightnessShift = 0.5; }
+            virtual void StartDrag() {}
+            virtual void EndDrag() {}
+            virtual void StartSelection() {}
+            virtual void EndSelection() {}
+            virtual bool Update(bool isDragging, Vector2 dragStartPos) { return false; }
     };
 }
 

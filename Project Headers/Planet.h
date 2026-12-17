@@ -1,4 +1,4 @@
-#include "Collidable.h"
+#include "Collider.h"
 #include "raylib.h"
 #include <math.h>
 #include <map>
